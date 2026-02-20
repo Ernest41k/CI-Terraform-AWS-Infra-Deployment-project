@@ -83,18 +83,3 @@ what lives where
 how to add new vars
 
 ===============================================================================
-HOW TO MAKE SURE DEVELOPERS CAN NOT PUSH DIRECTLY FROM MAIN BRANCH
-=======================================================================
-On Gitlab, go to:
-Settings → Branches → Add branch ruleset
-Give ruleset a name
-
-# Set target
-From the drop down:
-  - Select "Include by pattern"
-       - input "main"
-
-Add the following rules:
-  - Restrict deletions
-  - Require a pull request before merging
-  - Block force pushes
