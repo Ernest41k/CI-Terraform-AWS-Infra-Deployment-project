@@ -1,12 +1,10 @@
 name: Terraform AWS Deploy (Dev) – PR-First, No Direct Main Push
 
 on:
-  # ✅ Run plan on pull requests targeting main
   pull_request:
     branches:
       - main
 
-  # 🚨 Run apply only after PR is merged to main
   push:
     branches:
       - main
@@ -29,7 +27,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Configure AWS credentials from GitHub Secrets
+      # 2️⃣ Configure AWS credentials
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -37,7 +35,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
 
-      # 3️⃣ Setup Terraform CLI
+      # 3️⃣ Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
@@ -49,16 +47,20 @@ jobs:
       - name: Select Terraform Workspace (dev)
         run: terraform workspace select -or-create dev
 
-      # 6️⃣ Terraform Format Check (PR gate)
+      # 6️⃣ Terraform Format Check
       - name: Terraform Format
         run: terraform fmt -check
 
-      # 7️⃣ Terraform Plan (run on PR only)
+      # ✅ 7️⃣ Terraform Validate (NEW)
+      - name: Terraform Validate
+        run: terraform validate
+
+      # 8️⃣ Terraform Plan (PR only)
       - name: Terraform Plan (PR Only)
         if: github.event_name == 'pull_request'
         run: terraform plan -var-file=dev.tfvars -input=false
 
-      # 8️⃣ Terraform Apply (run only after PR merged to main)
+      # 9️⃣ Terraform Apply (after merge to main)
       - name: Terraform Apply (Main Only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: terraform apply -var-file=dev.tfvars -auto-approve -input=false
